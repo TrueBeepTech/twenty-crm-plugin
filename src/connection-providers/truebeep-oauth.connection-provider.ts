@@ -14,7 +14,7 @@ export default defineConnectionProvider({
   universalIdentifier: TRUEBEEP_OAUTH_CONNECTION_UNIVERSAL_IDENTIFIER,
   name: TRUEBEEP_OAUTH_CONNECTION_NAME,
   displayName: 'TrueBeep',
-  logo: 'logo.svg',
+  logo: 'public/logo.svg',
   scope: 'WORKSPACE',
   type: 'oauth-discovery',
   oauthDiscovery: {

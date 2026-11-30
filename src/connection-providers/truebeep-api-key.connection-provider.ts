@@ -11,7 +11,7 @@ export default defineConnectionProvider({
   universalIdentifier: TRUEBEEP_API_KEY_CONNECTION_UNIVERSAL_IDENTIFIER,
   name: TRUEBEEP_API_KEY_CONNECTION_NAME,
   displayName: 'TrueBeep (API key)',
-  logo: 'logo.svg',
+  logo: 'public/logo.svg',
   scope: 'WORKSPACE',
   type: 'api-key',
 });

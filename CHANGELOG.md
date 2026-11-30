@@ -2,6 +2,10 @@
 
 All notable changes to this application are documented in this file.
 
+## 0.2.2
+
+- Connection providers show the TrueBeep logo (path is relative to the app root: public/logo.svg).
+
 ## 0.2.1
 
 - **TrueBeep logo** on the app and both connection providers (was Twenty's placeholder).
