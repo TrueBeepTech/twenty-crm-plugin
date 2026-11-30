@@ -1,6 +1,16 @@
 {
   "name": "twenty-app-truebeep",
   "version": "0.2.2",
+  "description": "Send SMS, email and WhatsApp through TrueBeep from Twenty records and workflows",
+  "author": "TrueBeep, Inc",
+  "homepage": "https://github.com/TrueBeepTech/twenty-crm-plugin#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TrueBeepTech/twenty-crm-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TrueBeepTech/twenty-crm-plugin/issues"
+  },
   "license": "MIT",
   "engines": {
     "node": "^24.5.0 || ^26.5.1",
@@ -8,7 +18,14 @@
     "yarn": ">=4.0.2",
     "twenty": ">=2.61.0"
   },
-  "keywords": [],
+  "keywords": [
+    "twenty-app",
+    "truebeep",
+    "sms",
+    "whatsapp",
+    "email",
+    "messaging"
+  ],
   "packageManager": "yarn@4.18.1",
   "scripts": {
     "twenty": "twenty",

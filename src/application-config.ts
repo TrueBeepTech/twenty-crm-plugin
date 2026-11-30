@@ -13,6 +13,17 @@ export default defineApplication({
   description: APP_DESCRIPTION,
   // Bundled from public/ (external URLs are ignored). Same file as the connection providers.
   logo: 'public/logo.svg',
+  author: 'TrueBeep, Inc',
+  category: 'Communication',
+  websiteUrl: 'https://truebeep.com',
+  termsUrl: 'https://truebeep.com/terms',
+  emailSupport: 'admin@truebeep.com',
+  issueReportUrl: 'https://github.com/TrueBeepTech/twenty-crm-plugin/issues',
+  billing: {
+    description:
+      'Free app. Requires a TrueBeep account: a free plan for up to 100 subscribers, or paid plans from $99/month with a ' +
+      '14-day trial. Messages use pay-as-you-go TrueBeep credits. See https://truebeep.com/pricing',
+  },
   applicationVariables: {
     // Where the TrueBeep public API (the processor's /v1) lives. Overridden per workspace
     // for local development, e.g. http://host.docker.internal:7001
