@@ -2,6 +2,12 @@
 
 All notable changes to this application are documented in this file.
 
+## 0.3.1
+
+- Timeline: TrueBeep entries read "Twenty logged TrueBeep activity for <person>" (Twenty shows a custom entry as author, label, record; the detail is in the expanded entry).
+- List composer says "everyone on it" for a single list.
+- Marketplace gallery: four 1600x1000 screens with fictional demo data.
+
 ## 0.3.0
 
 - **Send via TrueBeep on Twenty Lists and Campaigns**: a TrueBeep campaign to everyone on the list (a Campaign uses its list), with the same template, audience and cost preview and confirm step.

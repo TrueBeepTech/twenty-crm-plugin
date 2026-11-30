@@ -14,7 +14,7 @@ export default defineApplication({
   // Bundled from public/ (external URLs are ignored). Same file as the connection providers.
   logo: 'public/logo.svg',
   // Marketplace gallery: real app screens at 1600×1000, fictional demo data only.
-  galleryImages: ['public/gallery/1-truebeep-tab.png', 'public/gallery/2-send-composer.png', 'public/gallery/3-list-campaign.png'],
+  galleryImages: ['public/gallery/1-truebeep-tab.png', 'public/gallery/2-send-composer.png', 'public/gallery/3-list-campaign.png', 'public/gallery/4-timeline.png'],
   author: 'TrueBeep, Inc',
   category: 'Communication',
   websiteUrl: 'https://truebeep.com',
