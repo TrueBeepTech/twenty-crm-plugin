@@ -57,7 +57,9 @@ export const CampaignComposerView = ({
 
   const target = bulkTarget(source, ids, filter);
   const selected = totalSelected === null ? `All ${sourceNoun(source, 2)} in this view` : `${totalSelected} ${sourceNoun(source, totalSelected)} selected`;
-  const selectionText = fromLists ? `${selected}: everyone on them, up to ${MAX_CAMPAIGN_SELECTION} people` : selected;
+  const selectionText = fromLists
+    ? `${selected}: everyone on ${totalSelected === 1 ? 'it' : 'them'}, up to ${MAX_CAMPAIGN_SELECTION} people`
+    : selected;
 
   const prepare = async () => {
     setBusy(true);
