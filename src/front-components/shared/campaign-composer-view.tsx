@@ -8,29 +8,32 @@ import { useTheme } from 'twenty-ui/theme';
 
 import { getRoute, isFailure, postRoute } from 'src/front-components/shared/call-route';
 import type { PreparedCampaign } from 'src/lib/bulk';
+import { bulkTarget, isListSource, type SendSource, sourceNoun } from 'src/lib/send-source';
 import { CHANNEL_LABELS, type TrueBeepChannel, type TrueBeepTemplate } from 'src/lib/truebeep-types';
 
 export const MAX_CAMPAIGN_SELECTION = 1000;
 
-type Prepared = PreparedCampaign & { selected: number; dealsWithoutContact: number };
+type Prepared = PreparedCampaign & { selected: number; dealsWithoutContact: number; campaignsWithoutList?: number };
 
 /**
- * More than 25 selected: send as a TrueBeep campaign. Campaigns send a
- * template, and TrueBeep applies consent, quiet hours, throttling and billing.
- * Prepare first (tag + draft + TrueBeep's preview with cost), then confirm.
+ * More than 25 people, or any Twenty List or Campaign: send as a TrueBeep
+ * campaign. Campaigns send a template, and TrueBeep applies consent, quiet
+ * hours, throttling and billing. Prepare first (tag + draft + TrueBeep's
+ * preview with cost), then confirm.
  */
 export const CampaignComposerView = ({
   ids,
   filter,
-  isDeal,
+  source,
   totalSelected,
 }: {
   ids: string[];
   filter?: unknown;
-  isDeal: boolean;
-  /** null when the whole list is selected (Twenty gives a filter, not a count). */
+  source: SendSource;
+  /** null when the whole view is selected (Twenty gives a filter, not a count). */
   totalSelected: number | null;
 }) => {
+  const fromLists = isListSource(source);
   const theme = useTheme();
   const [channel, setChannel] = useState<TrueBeepChannel>('email');
   const [templates, setTemplates] = useState<TrueBeepTemplate[] | null>(null);
@@ -52,11 +55,9 @@ export const CampaignComposerView = ({
     })();
   }, [channel]);
 
-  const target = filter
-    ? { filter, object: isDeal ? 'opportunity' : 'person' }
-    : isDeal
-      ? { opportunityIds: ids, personIds: [] }
-      : { personIds: ids, opportunityIds: [] };
+  const target = bulkTarget(source, ids, filter);
+  const selected = totalSelected === null ? `All ${sourceNoun(source, 2)} in this view` : `${totalSelected} ${sourceNoun(source, totalSelected)} selected`;
+  const selectionText = fromLists ? `${selected}: everyone on them, up to ${MAX_CAMPAIGN_SELECTION} people` : selected;
 
   const prepare = async () => {
     setBusy(true);
@@ -107,9 +108,9 @@ export const CampaignComposerView = ({
     <div style={column} data-testid="truebeep-campaign-composer">
       <Text weight="semibold">Send as a TrueBeep campaign</Text>
       <Text size="sm" color="secondary">
-        {totalSelected === null ? `All ${isDeal ? 'deals' : 'people'} in this view (up to ${MAX_CAMPAIGN_SELECTION})` : `${totalSelected} selected`}. Large sends go out as a campaign, so TrueBeep’s consent, quiet hours and sending limits apply.
+        {selectionText}. It goes out as a TrueBeep campaign, so TrueBeep’s consent, quiet hours and sending limits apply.
       </Text>
-      {totalSelected !== null && totalSelected > MAX_CAMPAIGN_SELECTION && (
+      {!fromLists && totalSelected !== null && totalSelected > MAX_CAMPAIGN_SELECTION && (
         <Banner status="warning" variant="soft">
           Up to {MAX_CAMPAIGN_SELECTION} are used. For bigger audiences, build a segment in TrueBeep.
         </Banner>
@@ -173,6 +174,7 @@ export const CampaignComposerView = ({
                 {prepared.preview?.audienceSize ?? prepared.matched} will receive it
                 {prepared.notInTrueBeep > 0 ? ` · ${prepared.notInTrueBeep} not in TrueBeep (left out)` : ''}
                 {prepared.dealsWithoutContact > 0 ? ` · ${prepared.dealsWithoutContact} deals without a contact` : ''}
+                {(prepared.campaignsWithoutList ?? 0) > 0 ? ` · ${prepared.campaignsWithoutList} campaigns without a list` : ''}
               </Text>
               {prepared.preview?.estimatedCost != null && (
                 <Text size="sm" color="secondary">

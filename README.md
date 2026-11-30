@@ -11,6 +11,7 @@ The app works with a TrueBeep account and a Twenty workspace (Twenty Cloud or se
 | **Person → TrueBeep tab** | The person's TrueBeep customer: which channels can be messaged and why not (no opt-in, opted out, no number), loyalty points, recent activity and campaigns. |
 | **Send via TrueBeep** (people, and deals → their point of contact) | Up to 25 selected: pick a channel, a TrueBeep template or your own text, see who can receive it, send. Each person's result is shown. |
 | | More than 25, or **select all**: sent as a TrueBeep **campaign**. Pick a template, check the audience and estimated cost, confirm. |
+| **Send via TrueBeep** on Twenty **Lists** and **Campaigns** | A TrueBeep campaign to everyone on the list (a Twenty Campaign uses its list). No verified sending domain in Twenty needed: TrueBeep sends it. |
 | **Start TrueBeep workflow** (command) | Starts a TrueBeep workflow whose trigger is *Started from the API or Twenty* for the selected people or deals. |
 | **Twenty Workflows** | Three steps: **TrueBeep: Send message**, **TrueBeep: Start workflow**, **TrueBeep: Find customer** (returns `canEmail`, `canSms`, `canWhatsapp`, points, to branch on). |
 | **Timeline** | A *TrueBeep* entry for every TrueBeep interaction with the person (message sent, reply, purchase…), once the activity feed is on. |

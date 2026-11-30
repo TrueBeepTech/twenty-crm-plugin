@@ -10,6 +10,7 @@ import { useTheme } from 'twenty-ui/theme';
 import { TRUEBEEP_SEND_COMPOSER_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { getRoute, isFailure, newRequestId, postRoute } from 'src/front-components/shared/call-route';
 import { CampaignComposerView, MAX_CAMPAIGN_SELECTION } from 'src/front-components/shared/campaign-composer-view';
+import { isListSource, sourceNoun, sourceOf } from 'src/lib/send-source';
 import {
   CHANNEL_LABELS,
   type RecipientPreview,
@@ -26,8 +27,10 @@ const SendComposer = () => {
   const selectedIds = useSelectedRecordIds();
   // "Select all" in a list gives a filter instead of ids.
   const selectAllFilter = useSelectedRecordsFilter();
-  const objectName = useSelectedObjectMetadata()?.nameSingular;
-  const isDeal = objectName === 'opportunity';
+  const source = sourceOf(useSelectedObjectMetadata()?.nameSingular) ?? 'person';
+  const isDeal = source === 'opportunity';
+  // Twenty Lists and Campaigns always go out as a TrueBeep campaign to everyone on the list.
+  const fromLists = isListSource(source);
   const ids = useMemo(() => selectedIds.slice(0, MAX), [selectedIds]);
   const tooMany = selectedIds.length > MAX;
   const target = useMemo(() => (isDeal ? { opportunityIds: ids, personIds: [] } : { personIds: ids, opportunityIds: [] }), [ids, isDeal]);
@@ -63,8 +66,8 @@ const SendComposer = () => {
   }, [channel, target]);
 
   useEffect(() => {
-    if (ids.length > 0 && !tooMany) void loadForChannel();
-  }, [loadForChannel, ids.length, tooMany]);
+    if (ids.length > 0 && !tooMany && !fromLists) void loadForChannel();
+  }, [loadForChannel, ids.length, tooMany, fromLists]);
 
   const sendable = recipients?.filter((r) => r.canSend).length ?? 0;
   const hasMessage = !!templateId || body.trim().length > 0;
@@ -103,20 +106,20 @@ const SendComposer = () => {
   );
 
   if (ids.length === 0 && selectAllFilter) {
-    return <CampaignComposerView ids={[]} filter={selectAllFilter} isDeal={isDeal} totalSelected={null} />;
+    return <CampaignComposerView ids={[]} filter={selectAllFilter} source={source} totalSelected={null} />;
   }
   if (ids.length === 0) {
     return (
       <div style={column} data-testid="truebeep-send-composer">
-        <Text color="secondary">Select people first.</Text>
+        <Text color="secondary">Select {fromLists ? `a ${sourceNoun(source, 1)}` : 'people'} first.</Text>
       </div>
     );
   }
-  if (tooMany) {
+  if (tooMany || fromLists) {
     return (
       <CampaignComposerView
         ids={selectedIds.slice(0, MAX_CAMPAIGN_SELECTION)}
-        isDeal={isDeal}
+        source={source}
         totalSelected={selectedIds.length}
       />
     );

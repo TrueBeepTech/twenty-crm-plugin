@@ -2,6 +2,11 @@
 
 All notable changes to this application are documented in this file.
 
+## 0.3.0
+
+- **Send via TrueBeep on Twenty Lists and Campaigns**: a TrueBeep campaign to everyone on the list (a Campaign uses its list), with the same template, audience and cost preview and confirm step.
+- Marketplace listing fields (author, category, website, terms, support email, issue URL, pricing) and the twenty-app keyword.
+
 ## 0.2.2
 
 - Connection providers show the TrueBeep logo (path is relative to the app root: public/logo.svg).

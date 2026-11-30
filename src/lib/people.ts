@@ -1,5 +1,6 @@
 import { RestApiClient } from 'twenty-client-sdk/rest';
 
+import { listIdsOfCampaigns, personIdsOfMembers } from 'src/lib/send-source';
 import { TrueBeepApiError, type TrueBeepClient } from 'src/lib/truebeep-client';
 
 // Reading Twenty people server side, and finding their TrueBeep customer.
@@ -61,8 +62,10 @@ export const getPeopleBulk = async (ids: string[]): Promise<TwentyPerson[]> => {
 
 type Connection<T> = { edges: Array<{ node: T }>; pageInfo: { hasNextPage: boolean; endCursor: string | null } };
 
-/** Pages a GraphQL connection (people or opportunities) under a record filter, up to MAX_BULK_PEOPLE. */
-const pageByFilter = async <T>(field: 'people' | 'opportunities', filterType: string, selection: string, filter: unknown): Promise<T[]> => {
+type PagedField = 'people' | 'opportunities' | 'messageLists' | 'messageCampaigns' | 'messageListMembers';
+
+/** Pages a GraphQL connection under a record filter, up to MAX_BULK_PEOPLE. */
+const pageByFilter = async <T>(field: PagedField, filterType: string, selection: string, filter: unknown): Promise<T[]> => {
   const twenty = new RestApiClient();
   const out: T[] = [];
   let after: string | null = null;
@@ -95,6 +98,31 @@ export const getPointsOfContactByFilter = async (filter: unknown) => {
   const deals = await pageByFilter<{ pointOfContactId: string | null }>('opportunities', 'OpportunityFilterInput', 'pointOfContactId', filter);
   const personIds = [...new Set(deals.map((d) => d.pointOfContactId).filter((v): v is string => !!v))];
   return { personIds, skipped: deals.filter((d) => !d.pointOfContactId).length };
+};
+
+/**
+ * Twenty Lists or Campaigns (by ids, or by a "select all" filter) → the person ids on those lists.
+ * A campaign sends to its list; campaigns without a list are counted in `withoutList`.
+ */
+export const getPersonIdsOfLists = async (
+  object: 'messageList' | 'messageCampaign',
+  input: { recordIds?: string[]; filter?: unknown },
+): Promise<{ personIds: string[]; withoutList: number }> => {
+  const selection = input.recordIds?.length ? { id: { in: [...new Set(input.recordIds)] } } : input.filter;
+  if (!selection) return { personIds: [], withoutList: 0 };
+  let listIds: string[];
+  let withoutList = 0;
+  if (object === 'messageCampaign') {
+    const campaigns = await pageByFilter<{ listId: string | null }>('messageCampaigns', 'MessageCampaignFilterInput', 'id listId', selection);
+    ({ listIds, withoutList } = listIdsOfCampaigns(campaigns));
+  } else {
+    listIds = (await pageByFilter<{ id: string }>('messageLists', 'MessageListFilterInput', 'id', selection)).map((l) => l.id);
+  }
+  if (listIds.length === 0) return { personIds: [], withoutList };
+  const members = await pageByFilter<{ personId: string | null }>('messageListMembers', 'MessageListMemberFilterInput', 'personId', {
+    listId: { in: listIds },
+  });
+  return { personIds: personIdsOfMembers(members, MAX_BULK_PEOPLE), withoutList };
 };
 
 /** Many deals → their points of contact, in a few requests. */

@@ -1,6 +1,6 @@
 {
   "name": "twenty-app-truebeep",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Send SMS, email and WhatsApp through TrueBeep from Twenty records and workflows",
   "author": "TrueBeep, Inc",
   "homepage": "https://github.com/TrueBeepTech/twenty-crm-plugin#readme",

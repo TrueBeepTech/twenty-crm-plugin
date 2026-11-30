@@ -2,8 +2,9 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 
 import { TRUEBEEP_BULK_ROUTE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { confirmCampaign, prepareCampaign } from 'src/lib/bulk';
-import { getPeopleBulk, getPeopleByFilter, getPointsOfContactBulk, getPointsOfContactByFilter } from 'src/lib/people';
+import { getPeopleBulk, getPeopleByFilter, getPersonIdsOfLists, getPointsOfContactBulk, getPointsOfContactByFilter } from 'src/lib/people';
 import { bodyOf, route } from 'src/lib/route';
+import { isListSource, type SendSource } from 'src/lib/send-source';
 import { getTrueBeep } from 'src/lib/truebeep-client';
 import type { TrueBeepChannel } from 'src/lib/truebeep-types';
 
@@ -16,7 +17,9 @@ type Body = {
   name?: string;
   campaignId?: string;
   filter?: Record<string, unknown>;
-  object?: 'person' | 'opportunity';
+  object?: SendSource;
+  /** Selected Twenty Lists or Campaigns (with object messageList / messageCampaign). */
+  recordIds?: string[];
 };
 
 // Bulk send (more than 25 people) as a TrueBeep campaign: 'prepare' returns
@@ -37,7 +40,22 @@ const handler = route('truebeep-bulk', async (event) => {
   // "Select all" in a list gives a record filter instead of ids.
   let people;
   let fromDeals = { personIds: [] as string[], skipped: 0 };
-  if (body.filter && body.object === 'opportunity') {
+  let campaignsWithoutList = 0;
+  if (isListSource(body.object ?? null)) {
+    // Twenty Lists and Campaigns: everyone on the list(s).
+    const fromLists = await getPersonIdsOfLists(body.object as 'messageList' | 'messageCampaign', {
+      recordIds: body.recordIds,
+      filter: body.filter,
+    });
+    campaignsWithoutList = fromLists.withoutList;
+    if (fromLists.personIds.length === 0) {
+      return {
+        status: 'error' as const,
+        message: campaignsWithoutList > 0 ? 'This campaign has no list. Pick a list in Twenty first.' : 'These lists have nobody on them.',
+      };
+    }
+    people = await getPeopleBulk(fromLists.personIds);
+  } else if (body.filter && body.object === 'opportunity') {
     fromDeals = await getPointsOfContactByFilter(body.filter);
     people = await getPeopleBulk(fromDeals.personIds);
   } else if (body.filter) {
@@ -48,7 +66,7 @@ const handler = route('truebeep-bulk', async (event) => {
   }
   if (people.length === 0) return { status: 'error' as const, message: 'Nobody to send to.' };
   const prepared = await prepareCampaign(trueBeep, people, { channel: body.channel, templateId: body.templateId, name: body.name });
-  return { status: 'ok' as const, ...prepared, selected: people.length, dealsWithoutContact: fromDeals.skipped };
+  return { status: 'ok' as const, ...prepared, selected: people.length, dealsWithoutContact: fromDeals.skipped, campaignsWithoutList };
 });
 
 export default defineLogicFunction({
