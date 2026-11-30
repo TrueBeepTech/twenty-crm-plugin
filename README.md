@@ -2,7 +2,7 @@
 
 Reach your Twenty contacts by **SMS, email and WhatsApp through [TrueBeep](https://truebeep.com)**, right from the CRM, and see TrueBeep activity (messages, replies, opt-outs) on each person's timeline.
 
-The app works with a TrueBeep account and a Twenty workspace (Twenty Cloud or self-hosted, v2.61 or later). It never syncs or changes your CRM records. Contact sync is the job of TrueBeep's own Twenty connector. When that connector is on, the app uses the link it keeps between Twenty people and TrueBeep customers.
+The app works with a TrueBeep account and a Twenty workspace (Twenty Cloud or self-hosted). **Target version: Twenty v2.65.0**, the stable release we run on our hosted Twenty; v2.61 is the oldest that works. It never syncs or changes your CRM records. Contact sync is the job of TrueBeep's own Twenty connector. When that connector is on, the app uses the link it keeps between Twenty people and TrueBeep customers.
 
 ## What it adds to Twenty
 

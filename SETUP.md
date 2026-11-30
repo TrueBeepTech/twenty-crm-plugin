@@ -12,11 +12,13 @@ yarn install
 
 ## A local Twenty
 
+**Target Twenty version: v2.65.0.** Our hosted Twenty (crm.governful.com) runs it, so develop and test against the same tag. The app itself still supports v2.61 or newer (`engines.twenty` in `package.json`); the `twenty` CLI and SDK stay on 2.61.0 until we bump and retest them together.
+
 Use TrueBeep's compose file (`truebeep/scripts/dev/twenty/docker-compose.yml`) with this repo's override, which lets Twenty run app code:
 
 ```bash
 cd <truebeep>/scripts/dev/twenty
-TAG=v2.61.0 TWENTY_PORT=3022 docker compose -p twenty-app \
+TAG=v2.65.0 TWENTY_PORT=3022 docker compose -p twenty-app \
   -f docker-compose.yml -f <this repo>/dev/twenty.override.yml up -d
 ```
 
