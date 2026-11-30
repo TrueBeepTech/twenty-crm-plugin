@@ -11,6 +11,8 @@ export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: APP_DISPLAY_NAME,
   description: APP_DESCRIPTION,
+  // Bundled from public/ (external URLs are ignored). Same file as the connection providers.
+  logo: 'public/logo.svg',
   applicationVariables: {
     // Where the TrueBeep public API (the processor's /v1) lives. Overridden per workspace
     // for local development, e.g. http://host.docker.internal:7001

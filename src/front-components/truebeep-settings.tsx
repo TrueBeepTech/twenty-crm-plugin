@@ -42,7 +42,7 @@ const TrueBeepSettings = () => {
     <div style={column} data-testid="truebeep-settings">
       <Text weight="semibold">TrueBeep</Text>
       <Text color="secondary" size="sm">
-        Connect TrueBeep with an API key under Settings → Applications → TrueBeep. Then turn on the activity feed to see
+        Connect TrueBeep under Connection providers on this app’s page: sign in (recommended) or paste an API key. Then turn on the activity feed to see
         messages, replies and other TrueBeep activity on each person’s timeline.
       </Text>
       {problem && (

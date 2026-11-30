@@ -2,6 +2,12 @@
 
 All notable changes to this application are documented in this file.
 
+## 0.2.1
+
+- **TrueBeep logo** on the app and both connection providers (was Twenty's placeholder).
+- Settings tab text: connect by sign-in or API key under Connection providers.
+- Target Twenty version is v2.65.0 (README, SETUP).
+
 ## 0.2.0 (pilot)
 
 - **Connect TrueBeep with sign-in** (OAuth discovery): Twenty registers with TrueBeep, the user picks the team and approves scopes; preferred over an API key when both exist.
