@@ -17,7 +17,7 @@ export default defineApplication({
   category: 'Communication',
   websiteUrl: 'https://truebeep.com',
   termsUrl: 'https://truebeep.com/terms',
-  emailSupport: 'admin@truebeep.com',
+  emailSupport: 'support@truebeep.com',
   issueReportUrl: 'https://github.com/TrueBeepTech/twenty-crm-plugin/issues',
   billing: {
     description:
